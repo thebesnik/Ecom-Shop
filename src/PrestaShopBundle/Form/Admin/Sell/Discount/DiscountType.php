@@ -9,7 +9,7 @@ namespace PrestaShopBundle\Form\Admin\Sell\Discount;
 use PrestaShop\PrestaShop\Core\ConstraintValidator\Constraints\NotCustomizableProduct;
 use PrestaShop\PrestaShop\Core\Domain\Discount\ValueObject\DiscountType as DiscountTypeVo;
 use PrestaShopBundle\Form\Admin\Type\EntitySearchInputType;
-use PrestaShopBundle\Form\Admin\Type\ProductSearchType;
+use PrestaShopBundle\Form\Admin\Type\FreeGiftProductSearchType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -58,11 +58,10 @@ class DiscountType extends TranslatorAwareType
 
         if ($discountType === DiscountTypeVo::FREE_GIFT) {
             $builder
-                ->add('free_gift', ProductSearchType::class, [
+                ->add('free_gift', FreeGiftProductSearchType::class, [
                     'layout' => EntitySearchInputType::LIST_LAYOUT,
                     'label' => $this->trans('Free gift', 'Admin.Catalog.Feature'),
                     'label_help_box' => $this->trans('You can choose a free gift.', 'Admin.Catalog.Help'),
-                    'include_combinations' => true,
                     'empty_state' => $this->trans('No product selected', 'Admin.Catalog.Feature'),
                     'identifier_field' => 'gift_product',
                     'required' => true,
