@@ -329,7 +329,7 @@ class LegacyProductFeatureContext extends AbstractPrestaShopFeatureContext
     {
         $this->checkProductWithNameExists($productName);
         $this->updateCachedProduct($productName);
-        $this->getProductWithName($productName)->available_for_order = 0;
+        $this->getProductWithName($productName)->available_for_order = false;
         $this->getProductWithName($productName)->save();
     }
 
@@ -812,7 +812,7 @@ class LegacyProductFeatureContext extends AbstractPrestaShopFeatureContext
     {
         $this->checkProductWithNameExists($productName);
         $this->updateCachedProduct($productName);
-        $this->getProductWithName($productName)->customizable = 1;
+        $this->getProductWithName($productName)->customizable = 2; // 2 = REQUIRES_CUSTOMIZATION (has required fields)
         $this->getProductWithName($productName)->save();
 
         $customizationField = new CustomizationField();

@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace PrestaShop\PrestaShop\Adapter\Discount\Validate;
 
 use CartRule;
+use Configuration;
 use Customer;
 use PrestaShop\Decimal\DecimalNumber;
 use PrestaShop\PrestaShop\Adapter\AbstractObjectModelValidator;
@@ -265,7 +266,7 @@ class DiscountValidator extends AbstractObjectModelValidator
                 $stockQuantity = StockAvailable::getQuantityAvailableByProduct($giftProductId, $giftProductAttributeId);
                 $outOfStockBehavior = (int) StockAvailable::outOfStock($giftProductId);
                 if ($outOfStockBehavior === 2) {
-                    $outOfStockBehavior = (int) \Configuration::get('PS_ORDER_OUT_OF_STOCK');
+                    $outOfStockBehavior = (int) Configuration::get('PS_ORDER_OUT_OF_STOCK');
                 }
                 if ($stockQuantity <= 0 && $outOfStockBehavior === 0) {
                     throw new DiscountConstraintException('Gift product is out of stock and orders are denied.', DiscountConstraintException::INVALID_GIFT_PRODUCT_OUT_OF_STOCK);

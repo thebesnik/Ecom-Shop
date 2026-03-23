@@ -65,9 +65,9 @@ ul.entities-list {
     }
 
     &.disabled {
+      color: $medium-gray;
       pointer-events: none;
       cursor: not-allowed;
-      color: $medium-gray;
       background-color: #eceeef;
     }
   }

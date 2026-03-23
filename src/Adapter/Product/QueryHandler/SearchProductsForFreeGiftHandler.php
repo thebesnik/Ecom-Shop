@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\PrestaShop\Adapter\Product\QueryHandler;
 
+use Configuration;
 use PrestaShop\PrestaShop\Adapter\Product\Image\ProductImagePathFactory;
 use PrestaShop\PrestaShop\Adapter\Product\Repository\ProductRepository;
 use PrestaShop\PrestaShop\Core\CommandBus\Attributes\AsQueryHandler;
@@ -94,7 +95,7 @@ class SearchProductsForFreeGiftHandler implements SearchProductsForFreeGiftHandl
         $outOfStock = (int) ($product['out_of_stock'] ?? 0);
         // out_of_stock: 0 = deny orders, 1 = allow orders, 2 = use global setting
         if ($outOfStock === 2) {
-            $outOfStock = (int) \Configuration::get('PS_ORDER_OUT_OF_STOCK');
+            $outOfStock = (int) Configuration::get('PS_ORDER_OUT_OF_STOCK');
         }
         if ($stockQuantity <= 0 && $outOfStock === 0) {
             return [true, $this->translator->trans('This product is out of stock.', [], 'Admin.Catalog.Notification')];
