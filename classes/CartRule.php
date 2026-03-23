@@ -912,6 +912,22 @@ class CartRuleCore extends ObjectModel
             }
         }
 
+        // Check if the free gift product is still available (not out of stock with deny orders)
+        if (self::isDiscountFeatureFlagEnabled() && (int) $this->gift_product) {
+            $giftStock = StockAvailable::getQuantityAvailableByProduct(
+                (int) $this->gift_product,
+                (int) $this->gift_product_attribute
+            );
+            $outOfStockBehavior = (int) StockAvailable::outOfStock((int) $this->gift_product);
+            // out_of_stock: 0 = deny orders, 1 = allow orders, 2 = use global setting
+            if ($outOfStockBehavior === 2) {
+                $outOfStockBehavior = (int) Configuration::get('PS_ORDER_OUT_OF_STOCK');
+            }
+            if ($giftStock <= 0 && $outOfStockBehavior === 0) {
+                return (!$display_error) ? false : $this->trans('The free gift product is out of stock.', [], 'Shop.Notifications.Error');
+            }
+        }
+
         // Check if the minimal product quantity is met (if defined)
         if ($this->minimum_product_quantity) {
             if ($cart->nbProducts() < $this->minimum_product_quantity) {
