@@ -63,5 +63,12 @@ ul.entities-list {
     img {
       width: 50px;
     }
+
+    &.disabled {
+      pointer-events: none;
+      cursor: not-allowed;
+      color: $medium-gray;
+      background-color: #eceeef;
+    }
   }
 }

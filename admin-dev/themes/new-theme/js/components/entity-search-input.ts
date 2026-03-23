@@ -268,6 +268,10 @@ export default class EntitySearchInput {
         suggestion: (entity: any) => this.showSuggestion(entity),
       },
       onSelect: (selectedItem: any) => {
+        // Prevent selection of disabled items (e.g. ineligible products for free gift)
+        if (selectedItem.disabled) {
+          return false;
+        }
         // When limit is one we cannot select additional elements so we replace them instead
         if (this.options.dataLimit === 1) {
           return this.replaceSelectedItem(selectedItem);
@@ -296,7 +300,11 @@ export default class EntitySearchInput {
       entityImage = `<img src="${entity.image}" /> `;
     }
 
-    return `<div class="search-suggestion">${entityImage}${entity[this.options.suggestionField]}</div>`;
+    const disabledClass = entity.disabled ? ' disabled' : '';
+    const escapedReason = entity.disabled_reason?.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const title = entity.disabled && escapedReason ? ` title="${escapedReason}"` : '';
+
+    return `<div class="search-suggestion${disabledClass}"${title}>${entityImage}${entity[this.options.suggestionField]}</div>`;
   }
 
   /**
@@ -345,7 +353,7 @@ export default class EntitySearchInput {
             const isIdContained = this.options.filterSelected && selectedIds.includes(responseIdentifier);
             const isFiltered = this.options.filteredIdentities.includes(responseIdentifier);
 
-            if (!isIdContained && !isFiltered) {
+            if ((!isIdContained && !isFiltered) || responseItem.disabled) {
               suggestedItems.push(responseItem);
             }
           });
