@@ -22,6 +22,7 @@ use PrestaShop\PrestaShop\Core\Domain\Discount\Command\DeleteDiscountCommand;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Command\DuplicateDiscountCommand;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Command\UpdateDiscountCommand;
 use PrestaShop\PrestaShop\Core\Domain\Discount\DiscountSettings;
+use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\BulkDiscountException;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\DiscountConstraintException;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\DiscountException;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\DiscountNotFoundException;
@@ -56,6 +57,50 @@ class DiscountFeatureContext extends AbstractDomainFeatureContext
         };
 
         $this->assertLastErrorIs(DiscountConstraintException::class, $errorCode);
+    }
+
+    /**
+     * @Then I should get an error that the gift product is not available for order
+     */
+    public function assertGiftProductNotAvailableForOrder(): void
+    {
+        $this->assertLastErrorIs(DiscountConstraintException::class, DiscountConstraintException::INVALID_GIFT_PRODUCT_NOT_AVAILABLE_FOR_ORDER);
+    }
+
+    /**
+     * @Then I should get an error that the gift product has a minimum quantity greater than 1
+     */
+    public function assertGiftProductMinimumQuantity(): void
+    {
+        $this->assertLastErrorIs(DiscountConstraintException::class, DiscountConstraintException::INVALID_GIFT_PRODUCT_MINIMUM_QUANTITY);
+    }
+
+    /**
+     * @Then I should get an error that the gift product is out of stock
+     */
+    public function assertGiftProductOutOfStock(): void
+    {
+        $this->assertLastErrorIs(DiscountConstraintException::class, DiscountConstraintException::INVALID_GIFT_PRODUCT_OUT_OF_STOCK);
+    }
+
+    /**
+     * @Then I should get a bulk error that the gift product is out of stock
+     */
+    public function assertBulkGiftProductOutOfStock(): void
+    {
+        /** @var BulkDiscountException $bulkException */
+        $bulkException = $this->assertLastErrorIs(BulkDiscountException::class);
+        $this->assertBulkExceptionContains($bulkException, DiscountConstraintException::INVALID_GIFT_PRODUCT_OUT_OF_STOCK);
+    }
+
+    /**
+     * @Then I should get a bulk error that the gift product is not available for order
+     */
+    public function assertBulkGiftProductNotAvailableForOrder(): void
+    {
+        /** @var BulkDiscountException $bulkException */
+        $bulkException = $this->assertLastErrorIs(BulkDiscountException::class);
+        $this->assertBulkExceptionContains($bulkException, DiscountConstraintException::INVALID_GIFT_PRODUCT_NOT_AVAILABLE_FOR_ORDER);
     }
 
     /**
@@ -785,9 +830,27 @@ class DiscountFeatureContext extends AbstractDomainFeatureContext
      */
     public function bulkUpdateDiscountsStatus(bool $enable, string $discountReferences)
     {
-        $this->getCommandBus()->handle(
-            new BulkUpdateDiscountsStatusCommand($this->referencesToIds($discountReferences), $enable)
-        );
+        try {
+            $this->getCommandBus()->handle(
+                new BulkUpdateDiscountsStatusCommand($this->referencesToIds($discountReferences), $enable)
+            );
+        } catch (DiscountException $e) {
+            $this->setLastException($e);
+        }
+    }
+
+    private function assertBulkExceptionContains(BulkDiscountException $bulkException, int $expectedCode): void
+    {
+        foreach ($bulkException->getExceptions() as $exception) {
+            if ($exception instanceof DiscountConstraintException && $exception->getCode() === $expectedCode) {
+                return;
+            }
+        }
+
+        throw new RuntimeException(sprintf(
+            'Expected BulkDiscountException to contain a DiscountConstraintException with code %d, but none was found',
+            $expectedCode
+        ));
     }
 
     /**

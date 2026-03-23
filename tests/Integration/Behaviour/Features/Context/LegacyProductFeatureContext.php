@@ -321,6 +321,19 @@ class LegacyProductFeatureContext extends AbstractPrestaShopFeatureContext
     }
 
     /**
+     * @Given /^product "(.+)" is not available for order$/
+     *
+     * @param string $productName
+     */
+    public function productIsNotAvailableForOrder(string $productName): void
+    {
+        $this->checkProductWithNameExists($productName);
+        $this->updateCachedProduct($productName);
+        $this->getProductWithName($productName)->available_for_order = 0;
+        $this->getProductWithName($productName)->save();
+    }
+
+    /**
      * @Given /^the product "(.+)" (allows|denies) order if out of stock/
      *
      * @param string $productName
