@@ -66,7 +66,7 @@ class DefaultLanguageValidator extends ConstraintValidator
 
         // Check if value for default language is present, we use language ID for back-office form's usage, and we use the locale
         // for Admin API usages since the input data is indexed by locale thanks to the LocalizedValue attribute
-        if (empty($value[$this->defaultLanguageContext->getId()]) && empty($value[$this->defaultLanguageContext->getLocale()])) {
+        if (empty(trim((string) ($value[$this->defaultLanguageContext->getId()] ?? ''))) && empty(trim((string) ($value[$this->defaultLanguageContext->getLocale()] ?? '')))) {
             $fieldName = $constraint->fieldName;
             if (empty($fieldName) && $this->context->getObject() instanceof Form) {
                 $fieldName = $this->context->getObject()->getName();

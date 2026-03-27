@@ -914,9 +914,9 @@ class CartRuleCore extends ObjectModel
 
         // Check if the free gift product is still available (not out of stock with deny orders)
         if (self::isDiscountFeatureFlagEnabled() && (int) $this->gift_product) {
-            $giftStock = StockAvailable::getQuantityAvailableByProduct(
+            $giftStock = Product::getQuantity(
                 (int) $this->gift_product,
-                (int) $this->gift_product_attribute
+                (int) $this->gift_product_attribute ?: null
             );
             $outOfStockBehavior = (int) StockAvailable::outOfStock((int) $this->gift_product);
             // out_of_stock: 0 = deny orders, 1 = allow orders, 2 = use global setting

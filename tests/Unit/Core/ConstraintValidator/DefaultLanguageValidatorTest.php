@@ -213,6 +213,22 @@ class DefaultLanguageValidatorTest extends ConstraintValidatorTestCase
             $constraintNullNotAllowed,
         ];
 
+        yield 'multilang array but with default language by ID whitespace-only, null not allowed' => [
+            [
+                0 => 'test4',
+                self::DEFAULT_LANG_ID => ' ',
+            ],
+            $constraintNullNotAllowed,
+        ];
+
+        yield 'multilang array but with default language by locale whitespace-only, null not allowed' => [
+            [
+                0 => 'test5',
+                self::DEFAULT_LANG_LOCALE => '   ',
+            ],
+            $constraintNullNotAllowed,
+        ];
+
         $constraintAllowNull = new DefaultLanguage(allowNull: true);
         yield 'constraint allows null, default language by ID, is explicitly set as empty string' => [
             [
@@ -224,6 +240,20 @@ class DefaultLanguageValidatorTest extends ConstraintValidatorTestCase
         yield 'constraint allows null, default language by locale, is explicitly set as empty string' => [
             [
                 self::DEFAULT_LANG_LOCALE => '',
+            ],
+            $constraintAllowNull,
+        ];
+
+        yield 'constraint allows null, default language by ID, is explicitly set as whitespace-only' => [
+            [
+                self::DEFAULT_LANG_ID => ' ',
+            ],
+            $constraintAllowNull,
+        ];
+
+        yield 'constraint allows null, default language by locale, is explicitly set as whitespace-only' => [
+            [
+                self::DEFAULT_LANG_LOCALE => '   ',
             ],
             $constraintAllowNull,
         ];
