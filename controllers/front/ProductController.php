@@ -1414,7 +1414,7 @@ class ProductControllerCore extends ProductPresentingFrontControllerCore
         return $breadcrumb;
     }
 
-    /**
+/**
      * Generates structured data for the current product, extending the default ones.
      *
      * @return array
@@ -1423,12 +1423,89 @@ class ProductControllerCore extends ProductPresentingFrontControllerCore
     {
         $structuredData = parent::getStructuredData();
 
-        // TODO
-        // Add data for our product
+        $product = $this->getTemplateVarProduct();
+
+        // TODO PERFO - product template var should be cached in this class
+
+        // Base structure
         $structuredData['product'] = [
-            '@context' => 'https://schema.org/',
+            '@context' => 'https://schema.org',
             '@type' => 'Product',
+            'name' => $product['name'],
+            'description' => preg_replace("/[\r\n]+/", ' ', $product['meta']['description'] ?? ''),
+            'category' => $product['category_name'] ?? '',
         ];
+
+        // Image - todo which version?
+        if (!empty($product['cover']['bySize']['home_default']['url'])) {
+            $structuredData['product']['image'] = $product['cover']['bySize']['home_default']['url'];
+        }
+        if (!empty($product['images'])) {
+            $structuredData['product']['image'] = [];
+            foreach ($product['images'] as $image) {
+                $structuredData['product']['image'][] = $image['large']['url'];
+            }
+        }
+
+        // Identifiers, if set
+        if (!empty($product['reference'])) {
+            $structuredData['product']['sku'] = $product['reference'];
+        }
+        if (!empty($product['mpn'])) {
+            $structuredData['product']['mpn'] = $product['mpn'];
+        }
+        if (!empty($product['ean13'])) {
+            $structuredData['product']['gtin13'] = $product['ean13'];
+        }
+        if (!empty($product['upc'])) {
+            $structuredData['product']['gtin12'] = $product['upc'];
+        }
+
+        // Add brand data
+        if (!empty($product['id_manufacturer']) && !empty($product['manufacturer_name'])) {
+            $structuredData['product']['brand'] = [
+                '@type' => 'Brand',
+                'name' => $product['manufacturer_name'],
+            ];
+        } else if (!empty($this->context->shop->name)) {
+            $structuredData['product']['brand'] = [
+                '@type' => 'Organization',
+                'name' => $this->context->shop->name,
+            ];
+        }
+        
+        // Add weight if filled in
+        if (!empty((float) $product['weight'])) {
+            $structuredData['product']['weight'] = [
+                '@type' => 'QuantitativeValue',
+                'value' => $product['weight'],
+                'unitCode' => $product['weight_unit'],
+            ];
+        }
+
+        // Add offer data if price is shown
+        if ($product['show_price']) {
+            $structuredData['product']['offers'] = [
+                '@type' => 'Offer',
+                'priceCurrency' => $this->context->currency->iso_code,
+                'price' => $product['price_amount'],
+                'name' => $product['name'],
+                'url' => $this->getCanonicalURL(),
+                'priceValidUntil' => date('Y-m-d', strtotime('+15 day')),
+                'availability' => $product['seo_availability'],
+                'seller' => [
+                    '@type' => 'Organization',
+                    'name' => $this->context->shop->name,
+                ],
+            ];
+
+            if (!empty($product['reference'])) {
+                $structuredData['product']['offers']['sku'] = $product['reference'];
+            }
+            if (!empty($product['mpn'])) {
+                $structuredData['product']['offers']['mpn'] = $product['mpn'];
+            }
+        }
 
         return $structuredData;
     }
