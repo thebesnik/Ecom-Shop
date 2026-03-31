@@ -827,6 +827,16 @@ class ProductRepository extends AbstractMultiShopObjectModelRepository
         return $qb->executeQuery()->fetchAllAssociative();
     }
 
+    public function hasAnyProduct(): bool
+    {
+        return (bool) $this->connection->createQueryBuilder()
+            ->select('1')
+            ->from($this->dbPrefix . 'product', 'p')
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
+    }
+
     /**
      * @param string $searchPhrase
      * @param LanguageId $languageId

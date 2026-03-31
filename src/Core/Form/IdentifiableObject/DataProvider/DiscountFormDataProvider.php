@@ -180,7 +180,7 @@ class DiscountFormDataProvider implements FormDataProviderInterface
             ],
             'free_gift' => [
                 [
-                    'product_id' => $discountForEditing->getGiftProductId(),
+                    'id' => $discountForEditing->getGiftProductId(),
                     'combination_id' => $discountForEditing->getGiftCombinationId(),
                     'name' => $details['name'],
                     'image' => $details['imageUrl'],

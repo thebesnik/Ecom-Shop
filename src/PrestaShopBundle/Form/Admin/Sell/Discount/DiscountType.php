@@ -60,10 +60,9 @@ class DiscountType extends TranslatorAwareType
             $builder
                 ->add('free_gift', FreeGiftProductSearchType::class, [
                     'layout' => EntitySearchInputType::LIST_LAYOUT,
-                    'label' => $this->trans('Free gift', 'Admin.Catalog.Feature'),
-                    'label_help_box' => $this->trans('You can choose a free gift.', 'Admin.Catalog.Help'),
-                    'empty_state' => $this->trans('No product selected', 'Admin.Catalog.Feature'),
-                    'identifier_field' => 'gift_product',
+                    'label' => $this->trans('Select free product', 'Admin.Catalog.Feature'),
+                    'label_subtitle' => $this->trans('Free product', 'Admin.Catalog.Feature'),
+                    'label_help_box' => $this->trans('Select a product from your catalog to offer it for free when this discount is applied.', 'Admin.Catalog.Help'),
                     'required' => true,
                     'constraints' => [
                         new NotBlank(),

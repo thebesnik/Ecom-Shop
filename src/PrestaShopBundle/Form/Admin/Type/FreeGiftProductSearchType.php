@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace PrestaShopBundle\Form\Admin\Type;
 
+use PrestaShop\PrestaShop\Adapter\Product\Repository\ProductRepository;
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -22,15 +24,19 @@ class FreeGiftProductSearchType extends TranslatorAwareType
 
     private string $languageIsoCode;
 
+    private ProductRepository $productRepository;
+
     public function __construct(
         TranslatorInterface $translator,
         array $locales,
         RouterInterface $router,
-        string $employeeIsoCode
+        string $employeeIsoCode,
+        ProductRepository $productRepository,
     ) {
         parent::__construct($translator, $locales);
         $this->router = $router;
         $this->languageIsoCode = $employeeIsoCode;
+        $this->productRepository = $productRepository;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -39,6 +45,8 @@ class FreeGiftProductSearchType extends TranslatorAwareType
 
         $router = $this->router;
         $languageIsoCode = $this->languageIsoCode;
+
+        $productRepository = $this->productRepository;
 
         $resolver->setDefaults([
             'error_bubbling' => false,
@@ -52,6 +60,23 @@ class FreeGiftProductSearchType extends TranslatorAwareType
                 'languageCode' => $languageIsoCode,
                 'query' => '__QUERY__',
             ]),
+            'allow_search' => function (Options $options) use ($productRepository): bool {
+                return $productRepository->hasAnyProduct();
+            },
+            'empty_state' => function (Options $options) use ($productRepository): string {
+                if (!$productRepository->hasAnyProduct()) {
+                    $url = $this->router->generate('admin_products_index');
+
+                    return sprintf(
+                        '<span>%s</span><a href="%s" class="btn btn-outline-secondary btn-sm float-right">%s</a>',
+                        $this->trans('To offer a free gift, you first need to add a product to your catalog.', 'Admin.Catalog.Notification'),
+                        $url,
+                        $this->trans('Manage products', 'Admin.Navigation.Menu'),
+                    );
+                }
+
+                return $this->trans('No product selected', 'Admin.Catalog.Feature');
+            },
         ]);
     }
 

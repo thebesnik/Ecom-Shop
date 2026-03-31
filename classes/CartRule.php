@@ -912,8 +912,26 @@ class CartRuleCore extends ObjectModel
             }
         }
 
-        // Check if the free gift product is still available (not out of stock with deny orders)
+        // Check if the free gift product is still available
         if (self::isDiscountFeatureFlagEnabled() && (int) $this->gift_product) {
+            $giftProduct = new Product((int) $this->gift_product);
+
+            if (!Validate::isLoadedObject($giftProduct)) {
+                return (!$display_error) ? false : $this->trans('The free gift product is no longer available.', [], 'Shop.Notifications.Error');
+            }
+
+            if (!$giftProduct->available_for_order) {
+                return (!$display_error) ? false : $this->trans('The free gift product is not available for order.', [], 'Shop.Notifications.Error');
+            }
+
+            if ((int) $giftProduct->minimal_quantity > 1) {
+                return (!$display_error) ? false : $this->trans('The free gift product requires a minimum purchase quantity.', [], 'Shop.Notifications.Error');
+            }
+
+            if ((int) $giftProduct->customizable & 2) {
+                return (!$display_error) ? false : $this->trans('Product with required customization fields cannot be used as a gift.', [], 'Shop.Notifications.Error');
+            }
+
             $giftStock = Product::getQuantity(
                 (int) $this->gift_product,
                 (int) $this->gift_product_attribute ?: null
@@ -2162,6 +2180,26 @@ class CartRuleCore extends ObjectModel
         }
 
         return true;
+    }
+
+    /**
+     * Disable all active cart rules using a given product as a free gift.
+     * We disable the discount when the product becomes ineligible
+     * (deleted, unavailable, etc.)
+     *
+     * @param int $productId
+     */
+    public static function disableGiftCartRulesForProduct(int $productId): void
+    {
+        if (!self::isDiscountFeatureFlagEnabled()) {
+            return;
+        }
+
+        Db::getInstance()->update(
+            'cart_rule',
+            ['active' => 0],
+            'gift_product = ' . $productId
+        );
     }
 
     /**

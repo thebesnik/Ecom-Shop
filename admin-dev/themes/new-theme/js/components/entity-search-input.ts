@@ -304,7 +304,11 @@ export default class EntitySearchInput {
     const escapedReason = entity.disabled_reason?.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     const title = entity.disabled && escapedReason ? ` title="${escapedReason}"` : '';
 
-    return `<div class="search-suggestion${disabledClass}"${title}>${entityImage}${entity[this.options.suggestionField]}</div>`;
+    const disabledLabel = entity.disabled && escapedReason ? ` (${escapedReason})` : '';
+
+    const suggestionName = `${entity[this.options.suggestionField]}${disabledLabel}`;
+
+    return `<div class="search-suggestion${disabledClass}"${title}>${entityImage}${suggestionName}</div>`;
   }
 
   /**
