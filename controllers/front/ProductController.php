@@ -1415,7 +1415,7 @@ class ProductControllerCore extends ProductPresentingFrontControllerCore
     }
 
     /**
-     * Generates structured data for this product and extends the general data.
+     * Generates structured data for the current product, extending the default ones.
      *
      * @return array
      */
