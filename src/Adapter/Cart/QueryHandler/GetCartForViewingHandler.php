@@ -13,6 +13,7 @@ use Customer;
 use DateTime;
 use Gender;
 use Group;
+use Module as LegacyModule;
 use Order;
 use PrestaShop\PrestaShop\Adapter\ImageManager;
 use PrestaShop\PrestaShop\Adapter\Module\Module;
@@ -321,6 +322,8 @@ final class GetCartForViewingHandler implements GetCartForViewingHandlerInterfac
 
         if (!array_key_exists($moduleId, $moduleNames)) {
             $moduleAdapter = new Module();
+
+            /** @var LegacyModule|false $module */
             $module = $moduleAdapter->getInstanceById($moduleId);
 
             if (false === $module) {
