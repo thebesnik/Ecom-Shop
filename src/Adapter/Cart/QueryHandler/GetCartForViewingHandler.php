@@ -22,6 +22,7 @@ use PrestaShop\PrestaShop\Core\Domain\Cart\Query\GetCartForViewing;
 use PrestaShop\PrestaShop\Core\Domain\Cart\QueryHandler\GetCartForViewingHandlerInterface;
 use PrestaShop\PrestaShop\Core\Domain\Cart\QueryResult\CartView;
 use PrestaShop\PrestaShop\Core\Localization\Locale;
+use PrestaShop\PrestaShop\Core\Module\ModuleManager;
 use PrestaShop\PrestaShop\Core\Util\Sorter;
 use Product;
 use StockAvailable;
@@ -44,13 +45,20 @@ final class GetCartForViewingHandler implements GetCartForViewingHandlerInterfac
     private $locale;
 
     /**
+     * @var ModuleManager
+     */
+    private $moduleManager;
+
+    /**
      * @param ImageManager $imageManager
      * @param Locale $locale
+     * @param ModuleManager $moduleManager
      */
-    public function __construct(ImageManager $imageManager, Locale $locale)
+    public function __construct(ImageManager $imageManager, Locale $locale, ModuleManager $moduleManager)
     {
         $this->imageManager = $imageManager;
         $this->locale = $locale;
+        $this->moduleManager = $moduleManager;
     }
 
     /**
@@ -255,17 +263,10 @@ final class GetCartForViewingHandler implements GetCartForViewingHandlerInterfac
                                 }
                             } elseif (Product::CUSTOMIZE_TEXTFIELD === $type) {
                                 foreach ($data as $item) {
-                                    $allowHtml = false;
-                                    if (!empty($item['id_module'])) {
-                                        $moduleAdapter = new Module();
-                                        $module = $moduleAdapter->getInstanceById((int) $item['id_module']);
-                                        $allowHtml = Validate::isLoadedObject($module) && (bool) $module->active;
-                                    }
-
                                     $productCustomization['fields'][] = [
                                         'name' => $item['name'],
                                         'value' => $item['value'],
-                                        'allow_html' => $allowHtml,
+                                        'allow_html' => $this->isModuleHtmlAllowed((int) ($item['id_module'] ?? 0)),
                                         'type' => 'customizable_text_field',
                                     ];
                                 }
@@ -308,5 +309,27 @@ final class GetCartForViewingHandler implements GetCartForViewingHandlerInterfac
         }
 
         return $cartRulesView;
+    }
+
+    private function isModuleHtmlAllowed(int $moduleId): bool
+    {
+        static $moduleNames = [];
+
+        if ($moduleId <= 0) {
+            return false;
+        }
+
+        if (!array_key_exists($moduleId, $moduleNames)) {
+            $moduleAdapter = new Module();
+            $module = $moduleAdapter->getInstanceById($moduleId);
+
+            if (false === $module) {
+                $moduleNames[$moduleId] = null;
+            } else {
+                $moduleNames[$moduleId] = $module->name;
+            }
+        }
+
+        return !empty($moduleNames[$moduleId]) && $this->moduleManager->isEnabled($moduleNames[$moduleId]);
     }
 }
