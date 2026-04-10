@@ -1448,19 +1448,22 @@ class CartCore extends ObjectModel
         Cache::clean('getContextualValue_*');
 
         if ((int) $cartRule->gift_product) {
-            $this->updateQty(
-                1,
-                $cartRule->gift_product,
-                $cartRule->gift_product_attribute,
-                false,
-                'up',
-                0,
-                null,
-                false,
-                false,
-                true,
-                $useOrderPrices
-            );
+            $giftProduct = new Product((int) $cartRule->gift_product);
+            if (Validate::isLoadedObject($giftProduct)) {
+                $this->updateQty(
+                    1,
+                    $cartRule->gift_product,
+                    $cartRule->gift_product_attribute,
+                    false,
+                    'up',
+                    0,
+                    null,
+                    false,
+                    false,
+                    true,
+                    $useOrderPrices
+                );
+            }
         }
 
         return true;
@@ -1926,7 +1929,10 @@ class CartCore extends ObjectModel
 
         $cart_rule = new CartRule($id_cart_rule, (int) Configuration::get('PS_LANG_DEFAULT'));
         if ((bool) $result && (int) $cart_rule->gift_product) {
-            $this->updateQty(1, $cart_rule->gift_product, $cart_rule->gift_product_attribute, false, 'down', 0, null, false, false, true, $useOrderPrices);
+            $giftProduct = new Product((int) $cart_rule->gift_product);
+            if (Validate::isLoadedObject($giftProduct)) {
+                $this->updateQty(1, $cart_rule->gift_product, $cart_rule->gift_product_attribute, false, 'down', 0, null, false, false, true, $useOrderPrices);
+            }
         }
 
         return $result;
