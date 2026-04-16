@@ -917,7 +917,7 @@ class CartRuleCore extends ObjectModel
             $giftProduct = new Product((int) $this->gift_product);
 
             if (!Validate::isLoadedObject($giftProduct)) {
-                return (!$display_error) ? false : $this->trans('The free gift product is no longer available.', [], 'Shop.Notifications.Error');
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
 
             if (!$giftProduct->available_for_order) {
@@ -2195,11 +2195,15 @@ class CartRuleCore extends ObjectModel
             return;
         }
 
-        Db::getInstance()->update(
-            'cart_rule',
-            ['active' => 0],
-            'gift_product = ' . $productId
-        );
+        $cartRules = Db::getInstance()->executeS('SELECT id_cart_rule FROM ' . _DB_PREFIX_ . 'cart_rule WHERE active = 1 AND gift_product = ' . (int) $productId);
+
+        foreach ($cartRules as $cartRule) {
+            $cartRuleObj = new CartRule((int) $cartRule['id_cart_rule']);
+            if (Validate::isLoadedObject($cartRuleObj)) {
+                $cartRuleObj->active = false;
+                $cartRuleObj->update();
+            }
+        }
     }
 
     /**

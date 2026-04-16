@@ -1428,25 +1428,7 @@ class CartCore extends ObjectModel
             }
         }
 
-        // Add the cart rule to the cart
-        if (!Db::getInstance()->insert('cart_cart_rule', [
-            'id_cart_rule' => (int) $id_cart_rule,
-            'id_cart' => (int) $this->id,
-        ])) {
-            return false;
-        }
-
-        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_ALL);
-        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_SHIPPING);
-        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_REDUCTION);
-        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_GIFT);
-
-        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_ALL . '-ids');
-        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_SHIPPING . '-ids');
-        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_REDUCTION . '-ids');
-        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_GIFT . '-ids');
-        Cache::clean('getContextualValue_*');
-
+        // If the cart rule offers a gift product, add it to the cart
         if ((int) $cartRule->gift_product) {
             $giftProduct = new Product((int) $cartRule->gift_product);
             if (Validate::isLoadedObject($giftProduct)) {
@@ -1465,6 +1447,25 @@ class CartCore extends ObjectModel
                 );
             }
         }
+
+        // Add the cart rule to the cart
+        if (!Db::getInstance()->insert('cart_cart_rule', [
+            'id_cart_rule' => (int) $id_cart_rule,
+            'id_cart' => (int) $this->id,
+        ])) {
+            return false;
+        }
+
+        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_ALL);
+        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_SHIPPING);
+        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_REDUCTION);
+        Cache::clean('Cart::getCartRules_' . $this->id . '-' . CartRule::FILTER_ACTION_GIFT);
+
+        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_ALL . '-ids');
+        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_SHIPPING . '-ids');
+        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_REDUCTION . '-ids');
+        Cache::clean('Cart::getOrderedCartRulesIds_' . $this->id . '-' . CartRule::FILTER_ACTION_GIFT . '-ids');
+        Cache::clean('getContextualValue_*');
 
         return true;
     }
