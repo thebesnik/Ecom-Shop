@@ -18,7 +18,6 @@ use PrestaShopBundle\Entity\Enum\BusinessEntityStatus;
  * @ORM\Table(
  *     indexes={
  *
- *         @ORM\Index(name="business_entity_enterprise_id_idx", columns={"enterprise_id"}),
  *         @ORM\Index(name="business_entity_external_ref_idx", columns={"external_ref"})
  *     }
  *  )
