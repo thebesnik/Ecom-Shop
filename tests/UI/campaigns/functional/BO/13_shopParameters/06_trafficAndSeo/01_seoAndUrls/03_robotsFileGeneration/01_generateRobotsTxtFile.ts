@@ -69,7 +69,7 @@ describe('BO - Shop Parameters - Traffic & SEO : Generate robots.txt file', asyn
     await page.goto(`${global.FO.URL}robots.txt`);
 
     const robotsTxtContent = await page.locator('body').innerText();
-    expect(robotsTxtContent).to.not.be.empty;
+    expect(robotsTxtContent.length).to.be.above(0);
 
     page = await foHummingbirdHomePage.closePage(browserContext, page, 0);
   });
