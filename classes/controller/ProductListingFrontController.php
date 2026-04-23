@@ -562,6 +562,56 @@ abstract class ProductListingFrontControllerCore extends ProductPresentingFrontC
     }
 
     /**
+     * Generates structured data for the current listing, extending the default ones.
+     *
+     * @return array
+     */
+    public function getStructuredData(): array
+    {
+        $structuredData = parent::getStructuredData();
+
+        // Prepare the new key
+        $structuredData['itemlist'] = [
+            '@context' => 'https://schema.org/',
+            '@type' => 'ItemList',
+            'itemListElement' => [],
+        ];
+
+        // Get search data
+        // TODO - PERF???
+        $variables = $this->getProductSearchVariables();
+
+        // Fill the itemListElement with the products of the listing
+        if (!empty($variables['products']) && is_array($variables['products'])) {
+            $index = 0;
+            foreach ($variables['products'] as $product) {
+                $structuredData['itemlist']['itemListElement'][] = [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $product['name'],
+                    'url' => $product['url'],
+                ];
+                $index++;
+            }
+        }
+
+        // Fill total count
+        if (isset($variables['pagination']['total_items'])) {
+            $structuredData['itemlist']['numberOfItems'] = $variables['pagination']['total_items'];
+        }
+
+        // Fill label name
+        if (isset($variables['label'])) {
+            $structuredData['itemlist']['name'] = $variables['label'];
+        }
+
+        // Fill canonical URL of this listing
+        $structuredData['itemlist']['url'] = $this->getCanonicalURL();
+
+        return $structuredData;
+    }
+
+    /**
      * Similar to "getProductSearchVariables" but used in AJAX queries.
      *
      * It returns an array with the HTML for the products and facets,
