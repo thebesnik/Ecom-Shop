@@ -912,8 +912,10 @@ class CartRuleCore extends ObjectModel
             }
         }
 
-        // Check if the free gift product is still available
-        if (self::isDiscountFeatureFlagEnabled() && (int) $this->gift_product) {
+        // Check if the free gift product is still available.
+        // Skip for finalized orders (useOrderPrices = true) to avoid removing already-placed cart rules
+        // if the gift product later becomes unavailable.
+        if (self::isDiscountFeatureFlagEnabled() && (int) $this->gift_product && !$useOrderPrices) {
             $giftProduct = new Product((int) $this->gift_product);
 
             if (!Validate::isLoadedObject($giftProduct)) {
@@ -921,15 +923,15 @@ class CartRuleCore extends ObjectModel
             }
 
             if (!$giftProduct->available_for_order) {
-                return (!$display_error) ? false : $this->trans('The free gift product is not available for order.', [], 'Shop.Notifications.Error');
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
 
             if ((int) $giftProduct->minimal_quantity > 1) {
-                return (!$display_error) ? false : $this->trans('The free gift product requires a minimum purchase quantity.', [], 'Shop.Notifications.Error');
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
 
             if ((int) $giftProduct->customizable & 2) {
-                return (!$display_error) ? false : $this->trans('Product with required customization fields cannot be used as a gift.', [], 'Shop.Notifications.Error');
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
 
             $giftStock = Product::getQuantity(
@@ -942,7 +944,7 @@ class CartRuleCore extends ObjectModel
                 $outOfStockBehavior = (int) Configuration::get('PS_ORDER_OUT_OF_STOCK');
             }
             if ($giftStock <= 0 && $outOfStockBehavior === 0) {
-                return (!$display_error) ? false : $this->trans('The free gift product is out of stock.', [], 'Shop.Notifications.Error');
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
         }
 
