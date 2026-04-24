@@ -25,7 +25,6 @@ use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilderInterf
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandlerInterface;
 use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\DiscountGridDefinitionFactory;
 use PrestaShop\PrestaShop\Core\Grid\GridFactoryInterface;
-use PrestaShop\PrestaShop\Core\Language\LanguageRepositoryInterface;
 use PrestaShop\PrestaShop\Core\Search\Filters\DiscountFilters;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Controller\BulkActionsTrait;
@@ -286,20 +285,9 @@ class DiscountController extends PrestaShopAdminController
     }
 
     #[AdminSecurity("is_granted('read', request.get('_legacy_controller'))")]
-    public function searchGiftProductsAction(
-        Request $request,
-        string $languageCode,
-        LanguageRepositoryInterface $langRepository,
-    ): JsonResponse {
-        $lang = $langRepository->getOneByLocaleOrIsoCode($languageCode);
-        if (null === $lang) {
-            return $this->json([
-                'message' => sprintf(
-                    'Invalid language code %s was used which matches no existing language in this shop.',
-                    $languageCode
-                ),
-            ], Response::HTTP_BAD_REQUEST);
-        }
+    public function searchGiftProductsAction(Request $request): JsonResponse
+    {
+        $languageId = $this->getLanguageContext()->getId();
 
         $shopId = $this->getShopContext()->getId();
         if (empty($shopId)) {
@@ -310,7 +298,7 @@ class DiscountController extends PrestaShopAdminController
             /** @var ProductForFreeGift[] $products */
             $products = $this->dispatchQuery(new SearchProductsForFreeGift(
                 $request->get('query', ''),
-                $lang->getId(),
+                $languageId,
                 (int) $shopId,
                 (int) $request->get('limit', 20)
             ));

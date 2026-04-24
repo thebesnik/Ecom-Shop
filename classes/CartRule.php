@@ -922,10 +922,6 @@ class CartRuleCore extends ObjectModel
                 return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
 
-            if (!$giftProduct->available_for_order) {
-                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
-            }
-
             if ((int) $giftProduct->minimal_quantity > 1) {
                 return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
@@ -2182,30 +2178,6 @@ class CartRuleCore extends ObjectModel
         }
 
         return true;
-    }
-
-    /**
-     * Disable all active cart rules using a given product as a free gift.
-     * We disable the discount when the product becomes ineligible
-     * (deleted, unavailable, etc.)
-     *
-     * @param int $productId
-     */
-    public static function disableGiftCartRulesForProduct(int $productId): void
-    {
-        if (!self::isDiscountFeatureFlagEnabled()) {
-            return;
-        }
-
-        $cartRules = Db::getInstance()->executeS('SELECT id_cart_rule FROM ' . _DB_PREFIX_ . 'cart_rule WHERE active = 1 AND gift_product = ' . (int) $productId);
-
-        foreach ($cartRules as $cartRule) {
-            $cartRuleObj = new CartRule((int) $cartRule['id_cart_rule']);
-            if (Validate::isLoadedObject($cartRuleObj)) {
-                $cartRuleObj->active = false;
-                $cartRuleObj->update();
-            }
-        }
     }
 
     /**

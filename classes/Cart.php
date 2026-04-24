@@ -1930,10 +1930,7 @@ class CartCore extends ObjectModel
 
         $cart_rule = new CartRule($id_cart_rule, (int) Configuration::get('PS_LANG_DEFAULT'));
         if ((bool) $result && (int) $cart_rule->gift_product) {
-            $giftProduct = new Product((int) $cart_rule->gift_product);
-            if (Validate::isLoadedObject($giftProduct)) {
-                $this->updateQty(1, $cart_rule->gift_product, $cart_rule->gift_product_attribute, false, 'down', 0, null, false, false, true, $useOrderPrices);
-            }
+            $this->updateQty(1, $cart_rule->gift_product, $cart_rule->gift_product_attribute, false, 'down', 0, null, false, false, true, $useOrderPrices);
         }
 
         return $result;

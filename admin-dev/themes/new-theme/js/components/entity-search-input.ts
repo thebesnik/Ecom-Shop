@@ -12,6 +12,15 @@ import {isUndefined} from '@components/typeguard';
 
 const EntitySearchInputMap = ComponentsMap.entitySearchInput;
 
+function htmlEscape(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 type RemoveFunction = (item: any) => void;
 type SelectFunction = ($node: JQuery, item: any) => void;
 type SuggestionFunction = (entity: any) => string;
@@ -301,7 +310,7 @@ export default class EntitySearchInput {
     }
 
     const disabledClass = entity.disabled ? ' disabled' : '';
-    const escapedReason = entity.disabled_reason?.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const escapedReason = entity.disabled_reason ? htmlEscape(entity.disabled_reason) : undefined;
     const title = entity.disabled && escapedReason ? ` title="${escapedReason}"` : '';
 
     const disabledLabel = entity.disabled && escapedReason ? ` (${escapedReason})` : '';
@@ -357,6 +366,9 @@ export default class EntitySearchInput {
             const isIdContained = this.options.filterSelected && selectedIds.includes(responseIdentifier);
             const isFiltered = this.options.filteredIdentities.includes(responseIdentifier);
 
+            // Always show disabled items regardless of filter state so users can see WHY
+            // a product is ineligible (displayed grayed out with tooltip and label).
+            // Selection is still prevented in the onSelect handler.
             if ((!isIdContained && !isFiltered) || responseItem.disabled) {
               suggestedItems.push(responseItem);
             }

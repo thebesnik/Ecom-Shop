@@ -13,7 +13,7 @@ Feature: Free gift discount eligibility
     Given currency "usd" is the default one
     And language with iso code "en" is the default one
 
-  Scenario: Creating a discount with a product not available for order fails
+  Scenario: Creating a discount with a product not available for order succeeds
     Given there is a product in the catalog named "unavailable-product" with a price of 10.0 and 100 items in stock
     And product "unavailable-product" is not available for order
     When I create a "free_gift" discount "gift_unavailable" with following properties:
@@ -22,7 +22,7 @@ Feature: Free gift discount eligibility
       | valid_from   | 2025-01-01 00:00:00 |
       | valid_to     | 2025-12-31 00:00:00 |
       | gift_product | unavailable-product |
-    Then I should get an error that the gift product is not available for order
+    Then discount "gift_unavailable" is enabled
 
   Scenario: Creating a discount with a product whose minimum quantity is greater than 1 fails
     Given there is a product in the catalog named "min-qty-product" with a price of 10.0 and 100 items in stock
@@ -35,7 +35,7 @@ Feature: Free gift discount eligibility
       | gift_product | min-qty-product     |
     Then I should get an error that the gift product has a minimum quantity greater than 1
 
-  Scenario: Creating a discount with an out-of-stock product (orders denied) fails
+  Scenario: Creating a discount with an out-of-stock product (orders denied) succeeds
     Given there is a product in the catalog named "out-of-stock-product" with a price of 10.0 and 100 items in stock
     And product "out-of-stock-product" is out of stock
     And the product "out-of-stock-product" denies order if out of stock
@@ -45,9 +45,9 @@ Feature: Free gift discount eligibility
       | valid_from   | 2025-01-01 00:00:00  |
       | valid_to     | 2025-12-31 00:00:00  |
       | gift_product | out-of-stock-product |
-    Then I should get an error that the gift product is out of stock
+    Then discount "gift_out_of_stock" is enabled
 
-  Scenario: Bulk enabling a discount whose gift product became out of stock fails
+  Scenario: Bulk enabling a discount whose gift product became out of stock succeeds
     Given there is a product in the catalog named "bulk-gift-product" with a price of 10.0 and 100 items in stock
     When I create a "free_gift" discount "bulk_gift_discount" with following properties:
       | name[en-US]  | Bulk gift discount  |
@@ -59,10 +59,9 @@ Feature: Free gift discount eligibility
     When product "bulk-gift-product" is out of stock
     And the product "bulk-gift-product" denies order if out of stock
     When I bulk enable discounts "bulk_gift_discount"
-    Then I should get a bulk error that the gift product is out of stock
-    And discount "bulk_gift_discount" is disabled
+    Then discount "bulk_gift_discount" is enabled
 
-  Scenario: Bulk enabling a discount whose gift product became unavailable for order fails
+  Scenario: Bulk enabling a discount whose gift product became unavailable for order succeeds
     Given there is a product in the catalog named "bulk-unavailable-product" with a price of 10.0 and 100 items in stock
     When I create a "free_gift" discount "bulk_gift_unavailable" with following properties:
       | name[en-US]  | Bulk gift unavailable    |
@@ -73,5 +72,18 @@ Feature: Free gift discount eligibility
     Then discount "bulk_gift_unavailable" is disabled
     When product "bulk-unavailable-product" is not available for order
     When I bulk enable discounts "bulk_gift_unavailable"
-    Then I should get a bulk error that the gift product is not available for order
-    And discount "bulk_gift_unavailable" is disabled
+    Then discount "bulk_gift_unavailable" is enabled
+
+  Scenario: Single enabling a discount whose gift product became out of stock succeeds
+    Given there is a product in the catalog named "single-gift-product" with a price of 10.0 and 100 items in stock
+    When I create a "free_gift" discount "single_gift_discount" with following properties:
+      | name[en-US]  | Single gift discount  |
+      | active       | false                 |
+      | valid_from   | 2025-01-01 00:00:00   |
+      | valid_to     | 2025-12-31 00:00:00   |
+      | gift_product | single-gift-product   |
+    Then discount "single_gift_discount" is disabled
+    When product "single-gift-product" is out of stock
+    And the product "single-gift-product" denies order if out of stock
+    When I enable discount "single_gift_discount"
+    Then discount "single_gift_discount" is enabled

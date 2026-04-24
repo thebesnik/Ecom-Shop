@@ -10,7 +10,6 @@ namespace PrestaShopBundle\Form\Admin\Sell\Discount;
 
 use PrestaShop\PrestaShop\Core\ConstraintValidator\Constraints\NotCustomizableProduct;
 use PrestaShopBundle\Form\Admin\Type\CardType;
-use PrestaShopBundle\Form\Admin\Type\EntitySearchInputType;
 use PrestaShopBundle\Form\Admin\Type\FreeGiftProductSearchType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -22,7 +21,6 @@ class DiscountFreeGiftType extends TranslatorAwareType
     {
         $builder
             ->add('product', FreeGiftProductSearchType::class, [
-                'layout' => EntitySearchInputType::LIST_LAYOUT,
                 'label' => $this->trans('Free product', 'Admin.Catalog.Feature'),
                 'label_tag_name' => 'h3',
                 'label_subtitle' => $this->trans('When selecting a free product, please ensure it meets the necessary conditions to be offered as a gift.', 'Admin.Catalog.Feature'),

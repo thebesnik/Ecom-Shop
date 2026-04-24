@@ -805,11 +805,6 @@ class ProductCore extends ObjectModel
         Hook::exec('actionProductSave', ['id_product' => (int) $this->id, 'product' => $this]);
         Hook::exec('actionProductUpdate', ['id_product' => (int) $this->id, 'product' => $this]);
 
-        // Auto-disable cart rules using this product as a free gift if it becomes ineligible
-        if (!$this->available_for_order || (int) $this->minimal_quantity > 1 || ((int) $this->customizable & 2)) {
-            CartRule::disableGiftCartRulesForProduct($this->id);
-        }
-
         if ($this->getType() == Product::PTYPE_VIRTUAL && $this->active && !Configuration::get('PS_VIRTUAL_PROD_FEATURE_ACTIVE')) {
             Configuration::updateGlobalValue('PS_VIRTUAL_PROD_FEATURE_ACTIVE', '1');
         }
@@ -1361,7 +1356,6 @@ class ProductCore extends ObjectModel
     public function deleteFromCartRules()
     {
         CartRule::cleanProductRuleIntegrity('products', $this->id);
-        CartRule::disableGiftCartRulesForProduct($this->id);
 
         return true;
     }

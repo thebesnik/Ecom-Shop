@@ -52,12 +52,13 @@ final class BulkUpdateDiscountsStatusHandler extends AbstractBulkCommandHandler 
             throw new DiscountNotFoundException(sprintf('Discount with id "%s" was not found', $id->getValue()));
         }
 
-        // Validate gift product eligibility when enabling a free gift discount
+        $entity->active = $command->getNewStatus();
+
+        // Validate gift product eligibility when enabling a free gift discount.
+        // Validation happens after setting active so the validator sees the target state.
         if ($command->getNewStatus() && $entity->gift_product) {
             $this->discountValidator->validateDiscountPropertiesForType($entity, null);
         }
-
-        $entity->active = $command->getNewStatus();
 
         if (!$entity->update()) {
             throw new CannotUpdateDiscountException(sprintf('Cannot update status for discount with id "%s"', $id->getValue()));

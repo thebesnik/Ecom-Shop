@@ -60,47 +60,11 @@ class DiscountFeatureContext extends AbstractDomainFeatureContext
     }
 
     /**
-     * @Then I should get an error that the gift product is not available for order
-     */
-    public function assertGiftProductNotAvailableForOrder(): void
-    {
-        $this->assertLastErrorIs(DiscountConstraintException::class, DiscountConstraintException::INVALID_GIFT_PRODUCT_NOT_AVAILABLE_FOR_ORDER);
-    }
-
-    /**
      * @Then I should get an error that the gift product has a minimum quantity greater than 1
      */
     public function assertGiftProductMinimumQuantity(): void
     {
         $this->assertLastErrorIs(DiscountConstraintException::class, DiscountConstraintException::INVALID_GIFT_PRODUCT_MINIMUM_QUANTITY);
-    }
-
-    /**
-     * @Then I should get an error that the gift product is out of stock
-     */
-    public function assertGiftProductOutOfStock(): void
-    {
-        $this->assertLastErrorIs(DiscountConstraintException::class, DiscountConstraintException::INVALID_GIFT_PRODUCT_OUT_OF_STOCK);
-    }
-
-    /**
-     * @Then I should get a bulk error that the gift product is out of stock
-     */
-    public function assertBulkGiftProductOutOfStock(): void
-    {
-        /** @var BulkDiscountException $bulkException */
-        $bulkException = $this->assertLastErrorIs(BulkDiscountException::class);
-        $this->assertBulkExceptionContains($bulkException, DiscountConstraintException::INVALID_GIFT_PRODUCT_OUT_OF_STOCK);
-    }
-
-    /**
-     * @Then I should get a bulk error that the gift product is not available for order
-     */
-    public function assertBulkGiftProductNotAvailableForOrder(): void
-    {
-        /** @var BulkDiscountException $bulkException */
-        $bulkException = $this->assertLastErrorIs(BulkDiscountException::class);
-        $this->assertBulkExceptionContains($bulkException, DiscountConstraintException::INVALID_GIFT_PRODUCT_NOT_AVAILABLE_FOR_ORDER);
     }
 
     /**
@@ -851,6 +815,34 @@ class DiscountFeatureContext extends AbstractDomainFeatureContext
             'Expected BulkDiscountException to contain a DiscountConstraintException with code %d, but none was found',
             $expectedCode
         ));
+    }
+
+    /**
+     * @When /^I enable discount "(.+)"$/
+     */
+    public function enableDiscount(string $discountReference): void
+    {
+        try {
+            $this->getCommandBus()->handle(
+                new BulkUpdateDiscountsStatusCommand([$this->getSharedStorage()->get($discountReference)], true)
+            );
+        } catch (DiscountException $e) {
+            $this->setLastException($e);
+        }
+    }
+
+    /**
+     * @When /^I disable discount "(.+)"$/
+     */
+    public function disableDiscount(string $discountReference): void
+    {
+        try {
+            $this->getCommandBus()->handle(
+                new BulkUpdateDiscountsStatusCommand([$this->getSharedStorage()->get($discountReference)], false)
+            );
+        } catch (DiscountException $e) {
+            $this->setLastException($e);
+        }
     }
 
     /**

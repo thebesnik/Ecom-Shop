@@ -22,20 +22,16 @@ class FreeGiftProductSearchType extends TranslatorAwareType
 {
     private RouterInterface $router;
 
-    private string $languageIsoCode;
-
     private ProductRepository $productRepository;
 
     public function __construct(
         TranslatorInterface $translator,
         array $locales,
         RouterInterface $router,
-        string $employeeIsoCode,
         ProductRepository $productRepository,
     ) {
         parent::__construct($translator, $locales);
         $this->router = $router;
-        $this->languageIsoCode = $employeeIsoCode;
         $this->productRepository = $productRepository;
     }
 
@@ -44,20 +40,18 @@ class FreeGiftProductSearchType extends TranslatorAwareType
         parent::configureOptions($resolver);
 
         $router = $this->router;
-        $languageIsoCode = $this->languageIsoCode;
-
         $productRepository = $this->productRepository;
 
         $resolver->setDefaults([
             'error_bubbling' => false,
             'required' => false,
             'label' => false,
-            'placeholder' => $this->trans('Search product', 'Admin.Catalog.Help'),
+            'layout' => EntitySearchInputType::LIST_LAYOUT,
+            'placeholder' => $this->trans('Select free product', 'Admin.Catalog.Feature'),
             'min_length' => 3,
             'limit' => 1,
             'identifier_field' => 'id',
             'remote_url' => $router->generate('admin_discounts_search_gift_products', [
-                'languageCode' => $languageIsoCode,
                 'query' => '__QUERY__',
             ]),
             'allow_search' => function (Options $options) use ($productRepository): bool {

@@ -99,7 +99,7 @@ admin_discounts_duplicate:
     discountId: \d+
 
 admin_discounts_search_gift_products:
-  path: /search-gift-products/{languageCode}
+  path: /search-gift-products
   methods: [ GET ]
   defaults:
     _controller: 'PrestaShopBundle\Controller\Admin\Sell\Catalog\DiscountController::searchGiftProductsAction'
