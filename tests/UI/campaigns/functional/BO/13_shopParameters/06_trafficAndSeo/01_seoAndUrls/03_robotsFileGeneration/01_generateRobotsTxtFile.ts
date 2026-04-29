@@ -68,7 +68,13 @@ describe('BO - Shop Parameters - Traffic & SEO : Generate robots.txt file', asyn
     page = await boSeoUrlsPage.viewMyShop(page);
     await page.goto(`${global.FO.URL}robots.txt`);
 
-    const robotsTxtContent = await page.locator('body').innerText();
+    await utilsFile.downloadFile(`${global.FO.URL}robots.txt`, 'robots.txt');
+
+    const found = await utilsFile.doesFileExist('robots.txt');
+    expect(found).to.eq(true);
+    
+    const hasText = await utilsFile.isTextInFile('robots.txt', dataLanguages.deutsch.isoCode);
+    expect(hasText).to.eq(false);
     expect(robotsTxtContent.length).to.be.above(0);
 
     page = await foHummingbirdHomePage.closePage(browserContext, page, 0);
