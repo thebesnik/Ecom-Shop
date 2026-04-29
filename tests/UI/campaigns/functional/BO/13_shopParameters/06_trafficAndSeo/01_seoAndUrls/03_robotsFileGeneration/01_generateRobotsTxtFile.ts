@@ -12,6 +12,7 @@ import {
   dataLanguages,
   foHummingbirdHomePage,
   type Page,
+  utilsFile,
   utilsPlaywright,
 } from '@prestashop-core/ui-testing';
 
@@ -72,10 +73,9 @@ describe('BO - Shop Parameters - Traffic & SEO : Generate robots.txt file', asyn
 
     const found = await utilsFile.doesFileExist('robots.txt');
     expect(found).to.eq(true);
-    
+
     const hasText = await utilsFile.isTextInFile('robots.txt', dataLanguages.deutsch.isoCode);
     expect(hasText).to.eq(false);
-    expect(robotsTxtContent.length).to.be.above(0);
 
     page = await foHummingbirdHomePage.closePage(browserContext, page, 0);
   });
@@ -130,7 +130,7 @@ describe('BO - Shop Parameters - Traffic & SEO : Generate robots.txt file', asyn
 
     const found = await utilsFile.doesFileExist('robots.txt');
     expect(found).to.eq(true);
-    
+
     const hasText = await utilsFile.isTextInFile('robots.txt', dataLanguages.deutsch.isoCode);
     expect(hasText).to.eq(true);
   });
