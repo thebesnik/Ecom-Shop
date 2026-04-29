@@ -71,7 +71,9 @@ class ProductPresenterFactoryCore
                 $this->context->link,
                 new PriceFormatter(),
                 new ProductColorsRetriever(),
-                $this->context->getTranslator()
+                $this->context->getTranslator(),
+                null,
+                null
             );
         }
 

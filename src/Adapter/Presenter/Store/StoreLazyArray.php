@@ -11,6 +11,7 @@ use AddressFormat;
 use Language;
 use PrestaShop\PrestaShop\Adapter\Image\ImageRetriever;
 use PrestaShop\PrestaShop\Adapter\Presenter\AbstractLazyArray;
+use PrestaShop\PrestaShop\Adapter\Presenter\ExtraPropertiesLazyArray;
 use PrestaShop\PrestaShop\Adapter\Presenter\LazyArrayAttribute;
 use Store;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -47,6 +48,10 @@ class StoreLazyArray extends AbstractLazyArray
         $this->language = $language;
         $this->imageRetriever = $imageRetriever;
         $this->translator = $translator;
+        $this->extraPropertiesLazyArray = ExtraPropertiesLazyArray::fromObjectModelClass(
+            Store::class,
+            (int) ($this->store['id_store'] ?? $this->store['id'] ?? 0)
+        );
 
         parent::__construct();
         $this->appendArray($this->store);

@@ -11,6 +11,7 @@ use Link;
 use Manufacturer;
 use PrestaShop\PrestaShop\Adapter\Image\ImageRetriever;
 use PrestaShop\PrestaShop\Adapter\Presenter\AbstractLazyArray;
+use PrestaShop\PrestaShop\Adapter\Presenter\ExtraPropertiesLazyArray;
 use PrestaShop\PrestaShop\Adapter\Presenter\LazyArrayAttribute;
 
 class ManufacturerLazyArray extends AbstractLazyArray
@@ -45,6 +46,10 @@ class ManufacturerLazyArray extends AbstractLazyArray
         $this->language = $language;
         $this->imageRetriever = $imageRetriever;
         $this->link = $link;
+        $this->extraPropertiesLazyArray = ExtraPropertiesLazyArray::fromObjectModelClass(
+            Manufacturer::class,
+            (int) ($this->manufacturer['id_manufacturer'] ?? $this->manufacturer['id'] ?? 0)
+        );
 
         parent::__construct();
         $this->appendArray($this->manufacturer);

@@ -36,7 +36,9 @@ class CartProductPresenter extends ProductPresenter
             $this->link,
             $this->priceFormatter,
             $this->productColorsRetriever,
-            $this->translator
+            $this->translator,
+            null,
+            null
         );
 
         /*

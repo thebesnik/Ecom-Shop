@@ -13,6 +13,7 @@ use Language;
 use Link;
 use PrestaShop\PrestaShop\Adapter\Image\ImageRetriever;
 use PrestaShop\PrestaShop\Adapter\Presenter\AbstractLazyArray;
+use PrestaShop\PrestaShop\Adapter\Presenter\ExtraPropertiesLazyArray;
 use PrestaShop\PrestaShop\Adapter\Presenter\LazyArrayAttribute;
 
 class CategoryLazyArray extends AbstractLazyArray
@@ -47,6 +48,10 @@ class CategoryLazyArray extends AbstractLazyArray
         $this->language = $language;
         $this->imageRetriever = $imageRetriever;
         $this->link = $link;
+        $this->extraPropertiesLazyArray = ExtraPropertiesLazyArray::fromObjectModelClass(
+            Category::class,
+            (int) ($this->category['id_category'] ?? $this->category['id'] ?? 0)
+        );
 
         parent::__construct();
         $this->appendArray($this->category);

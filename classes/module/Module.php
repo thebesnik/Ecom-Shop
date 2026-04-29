@@ -13,6 +13,9 @@ use PrestaShop\PrestaShop\Adapter\Module\Repository\ModuleRepository;
 use PrestaShop\PrestaShop\Adapter\ServiceLocator;
 use PrestaShop\PrestaShop\Core\Context\LegacyControllerContext;
 use PrestaShop\PrestaShop\Core\Exception\ContainerNotFoundException;
+use PrestaShop\PrestaShop\Core\ExtraProperty\ExtraPropertyOptions;
+use PrestaShop\PrestaShop\Core\ExtraProperty\ExtraPropertyScope;
+use PrestaShop\PrestaShop\Core\ExtraProperty\Registry\ExtraPropertyRegistryInterface;
 use PrestaShop\PrestaShop\Core\Foundation\Filesystem\FileSystem;
 use PrestaShop\PrestaShop\Core\Module\Legacy\ModuleInterface;
 use PrestaShop\PrestaShop\Core\Module\ModuleOverrideChecker;
@@ -1226,6 +1229,56 @@ abstract class ModuleCore implements ModuleInterface
     }
 
     /**
+     * Register or update an extra property definition for an entity.
+     *
+     * The module name is automatically filled in from $this->name when $options->moduleName is null.
+     * Use ExtraPropertyOptions to configure the field type, scope, labels, display flags, etc.
+     *
+     * About BO label translations: store wording/domain pairs in the options, and also call
+     * $this->trans() in the module code so strings are discoverable by the BO translation UI.
+     *
+     * @param string $entityName Entity table name (e.g. "product", "customer")
+     * @param string $propertyName Property name within the module (e.g. "video_link")
+     * @param ExtraPropertyOptions $options Typed configuration for the property
+     *
+     * @return bool
+     */
+    public function registerExtraProperty(string $entityName, string $propertyName, ?ExtraPropertyOptions $options = null): bool
+    {
+        $options ??= new ExtraPropertyOptions();
+
+        // Inject the calling module's name when the developer did not explicitly override it.
+        if (null === $options->moduleName && !empty($this->name)) {
+            $options = $options->withModuleName($this->name);
+        }
+
+        /** @var ExtraPropertyRegistryInterface $entityCustomFieldRegistry */
+        $entityCustomFieldRegistry = $this->get(ExtraPropertyRegistryInterface::class);
+
+        return $entityCustomFieldRegistry->register($entityName, $propertyName, $options);
+    }
+
+    /**
+     * Unregister an extra property definition from the registry table.
+     *
+     * @param string $entityName Entity table name (e.g. "product")
+     * @param string $propertyName Property name within the module (without the module prefix)
+     * @param ExtraPropertyScope $fieldScope Scope of the property to unregister
+     * @param bool $dropColumn If true, also DROP the SQL column from the *_extra table
+     *
+     * @return bool
+     */
+    public function unregisterExtraProperty(string $entityName, string $propertyName, ExtraPropertyScope $fieldScope = ExtraPropertyScope::Common, bool $dropColumn = false): bool
+    {
+        $moduleName = !empty($this->name) ? $this->name : null;
+
+        /** @var ExtraPropertyRegistryInterface $entityCustomFieldRegistry */
+        $entityCustomFieldRegistry = $this->get(ExtraPropertyRegistryInterface::class);
+
+        return $entityCustomFieldRegistry->unregister($entityName, $propertyName, $moduleName, $fieldScope, $dropColumn);
+    }
+
+    /**
      * Unregister exceptions linked to module.
      *
      * @param int $hook_id Hook id
@@ -1233,7 +1286,7 @@ abstract class ModuleCore implements ModuleInterface
      *
      * @return bool result
      */
-    public function unregisterExceptions($hook_id, $shop_list = null)
+    public function unregisterExceptions($hook_id, $shop_list = null): bool
     {
         $sql = 'DELETE FROM `' . _DB_PREFIX_ . 'hook_module_exceptions`
             WHERE `id_module` = ' . (int) $this->id . ' AND `id_hook` = ' . (int) $hook_id
