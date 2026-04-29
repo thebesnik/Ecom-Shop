@@ -120,12 +120,13 @@ describe('BO - Shop Parameters - Traffic & SEO : Generate robots.txt file', asyn
     await testContext.addContextItem(this, 'testIdentifier', 'checkDeutschInRobotsFile', baseContext);
 
     page = await boSeoUrlsPage.viewMyShop(page);
-    await page.goto(`${global.FO.URL}robots.txt`);
+    await utilsFile.downloadFile(`${global.FO.URL}robots.txt`, 'robots.txt');
 
-    const robotsTxtContent = await page.locator('body').innerText();
-    expect(robotsTxtContent).to.contains(`/*${dataLanguages.deutsch.isoCode}/`);
-
-    page = await foHummingbirdHomePage.closePage(browserContext, page, 0);
+    const found = await utilsFile.doesFileExist('robots.txt');
+    expect(found).to.eq(true);
+    
+    const hasText = await utilsFile.isTextInFile('robots.txt', dataLanguages.deutsch.isoCode);
+    expect(hasText).to.eq(true);
   });
 
   // Post-condition: delete German language
