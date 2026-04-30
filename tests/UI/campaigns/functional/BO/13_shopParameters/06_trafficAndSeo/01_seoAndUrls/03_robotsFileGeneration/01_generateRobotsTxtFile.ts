@@ -133,6 +133,8 @@ describe('BO - Shop Parameters - Traffic & SEO : Generate robots.txt file', asyn
 
     const hasText = await utilsFile.isTextInFile('robots.txt', `/${dataLanguages.deutsch.isoCode}/`);
     expect(hasText).to.eq(true);
+
+    page = await foHummingbirdHomePage.closePage(browserContext, page, 0);
   });
 
   // Post-condition: delete German language
