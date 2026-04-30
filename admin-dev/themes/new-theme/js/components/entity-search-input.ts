@@ -9,17 +9,9 @@ import ConfirmModal from '@components/modal';
 // @ts-ignore-next-line
 import Bloodhound from 'typeahead.js';
 import {isUndefined} from '@components/typeguard';
+import {escape} from 'lodash';
 
 const EntitySearchInputMap = ComponentsMap.entitySearchInput;
-
-function htmlEscape(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
 
 type RemoveFunction = (item: any) => void;
 type SelectFunction = ($node: JQuery, item: any) => void;
@@ -310,7 +302,7 @@ export default class EntitySearchInput {
     }
 
     const disabledClass = entity.disabled ? ' disabled' : '';
-    const escapedReason = entity.disabled_reason ? htmlEscape(entity.disabled_reason) : undefined;
+    const escapedReason = entity.disabled_reason ? escape(entity.disabled_reason) : undefined;
     const title = entity.disabled && escapedReason ? ` title="${escapedReason}"` : '';
 
     const disabledLabel = entity.disabled && escapedReason ? ` (${escapedReason})` : '';

@@ -8,6 +8,7 @@ use PrestaShop\PrestaShop\Adapter\ContainerFinder;
 use PrestaShop\PrestaShop\Adapter\Discount\Application\DiscountApplicationService;
 use PrestaShop\PrestaShop\Core\Domain\Discount\DiscountSettings;
 use PrestaShop\PrestaShop\Core\Domain\Discount\ValueObject\DiscountType;
+use PrestaShop\PrestaShop\Core\Domain\Product\Stock\ValueObject\OutOfStockType;
 use PrestaShop\PrestaShop\Core\FeatureFlag\FeatureFlagSettings;
 use PrestaShop\PrestaShop\Core\FeatureFlag\FeatureFlagStateCheckerInterface;
 use PrestaShop\PrestaShop\Core\Util\DateTime\DateTime as DateTimeUtil;
@@ -935,11 +936,10 @@ class CartRuleCore extends ObjectModel
                 (int) $this->gift_product_attribute ?: null
             );
             $outOfStockBehavior = (int) StockAvailable::outOfStock((int) $this->gift_product);
-            // out_of_stock: 0 = deny orders, 1 = allow orders, 2 = use global setting
-            if ($outOfStockBehavior === 2) {
+            if ($outOfStockBehavior === OutOfStockType::OUT_OF_STOCK_DEFAULT) {
                 $outOfStockBehavior = (int) Configuration::get('PS_ORDER_OUT_OF_STOCK');
             }
-            if ($giftStock <= 0 && $outOfStockBehavior === 0) {
+            if ($giftStock <= 0 && $outOfStockBehavior === OutOfStockType::OUT_OF_STOCK_NOT_AVAILABLE) {
                 return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
         }

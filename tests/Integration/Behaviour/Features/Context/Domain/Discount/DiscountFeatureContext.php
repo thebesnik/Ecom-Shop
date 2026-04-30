@@ -22,7 +22,6 @@ use PrestaShop\PrestaShop\Core\Domain\Discount\Command\DeleteDiscountCommand;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Command\DuplicateDiscountCommand;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Command\UpdateDiscountCommand;
 use PrestaShop\PrestaShop\Core\Domain\Discount\DiscountSettings;
-use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\BulkDiscountException;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\DiscountConstraintException;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\DiscountException;
 use PrestaShop\PrestaShop\Core\Domain\Discount\Exception\DiscountNotFoundException;
@@ -801,20 +800,6 @@ class DiscountFeatureContext extends AbstractDomainFeatureContext
         } catch (DiscountException $e) {
             $this->setLastException($e);
         }
-    }
-
-    private function assertBulkExceptionContains(BulkDiscountException $bulkException, int $expectedCode): void
-    {
-        foreach ($bulkException->getExceptions() as $exception) {
-            if ($exception instanceof DiscountConstraintException && $exception->getCode() === $expectedCode) {
-                return;
-            }
-        }
-
-        throw new RuntimeException(sprintf(
-            'Expected BulkDiscountException to contain a DiscountConstraintException with code %d, but none was found',
-            $expectedCode
-        ));
     }
 
     /**
