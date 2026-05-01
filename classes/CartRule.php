@@ -8,6 +8,7 @@ use PrestaShop\PrestaShop\Adapter\ContainerFinder;
 use PrestaShop\PrestaShop\Adapter\Discount\Application\DiscountApplicationService;
 use PrestaShop\PrestaShop\Core\Domain\Discount\DiscountSettings;
 use PrestaShop\PrestaShop\Core\Domain\Discount\ValueObject\DiscountType;
+use PrestaShop\PrestaShop\Core\Domain\Product\Stock\ValueObject\OutOfStockType;
 use PrestaShop\PrestaShop\Core\FeatureFlag\FeatureFlagSettings;
 use PrestaShop\PrestaShop\Core\FeatureFlag\FeatureFlagStateCheckerInterface;
 use PrestaShop\PrestaShop\Core\Util\DateTime\DateTime as DateTimeUtil;
@@ -909,6 +910,37 @@ class CartRuleCore extends ObjectModel
                 return $r;
             } elseif (!$r && !$display_error) {
                 return false;
+            }
+        }
+
+        // Check if the free gift product is still available.
+        // Skip for finalized orders (useOrderPrices = true) to avoid removing already-placed cart rules
+        // if the gift product later becomes unavailable.
+        if (self::isDiscountFeatureFlagEnabled() && (int) $this->gift_product && !$useOrderPrices) {
+            $giftProduct = new Product((int) $this->gift_product);
+
+            if (!Validate::isLoadedObject($giftProduct)) {
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
+            }
+
+            if ((int) $giftProduct->minimal_quantity > 1) {
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
+            }
+
+            if ((int) $giftProduct->customizable & 2) {
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
+            }
+
+            $giftStock = Product::getQuantity(
+                (int) $this->gift_product,
+                (int) $this->gift_product_attribute ?: null
+            );
+            $outOfStockBehavior = (int) StockAvailable::outOfStock((int) $this->gift_product);
+            if ($outOfStockBehavior === OutOfStockType::OUT_OF_STOCK_DEFAULT) {
+                $outOfStockBehavior = (int) Configuration::get('PS_ORDER_OUT_OF_STOCK');
+            }
+            if ($giftStock <= 0 && $outOfStockBehavior === OutOfStockType::OUT_OF_STOCK_NOT_AVAILABLE) {
+                return (!$display_error) ? false : $this->trans('This voucher cannot be used.', [], 'Shop.Notifications.Error');
             }
         }
 
