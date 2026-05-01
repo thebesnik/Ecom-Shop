@@ -827,17 +827,6 @@ class LegacyProductFeatureContext extends AbstractPrestaShopFeatureContext
     }
 
     /**
-     * @Given /^product "(.+)" requires customization$/
-     */
-    public function productRequiresCustomization(string $productName): void
-    {
-        $this->checkProductWithNameExists($productName);
-        $this->updateCachedProduct($productName);
-        $this->getProductWithName($productName)->customizable = 2;
-        $this->getProductWithName($productName)->save();
-    }
-
-    /**
      * @Then /^the remaining available stock for customization "(.*)" of product "(.*)" should be (.*)$/
      */
     public function remainingQuantityOfCustomizationNamedForProductNamedShouldBe(string $customizationFieldName, string $productName, $customizationQuantity): void

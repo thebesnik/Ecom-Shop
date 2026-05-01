@@ -288,18 +288,14 @@ class DiscountController extends PrestaShopAdminController
     public function searchGiftProductsAction(Request $request): JsonResponse
     {
         $languageId = $this->getLanguageContext()->getId();
-
         $shopId = $this->getShopContext()->getId();
-        if (empty($shopId)) {
-            $shopId = (int) $this->getConfiguration()->get('PS_SHOP_DEFAULT');
-        }
 
         try {
             /** @var ProductForFreeGift[] $products */
             $products = $this->dispatchQuery(new SearchProductsForFreeGift(
                 $request->get('query', ''),
                 $languageId,
-                (int) $shopId,
+                $shopId,
                 (int) $request->get('limit', 20)
             ));
         } catch (ProductConstraintException $e) {

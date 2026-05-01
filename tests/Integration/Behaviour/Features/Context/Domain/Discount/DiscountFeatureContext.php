@@ -808,9 +808,9 @@ class DiscountFeatureContext extends AbstractDomainFeatureContext
     public function enableDiscount(string $discountReference): void
     {
         try {
-            $this->getCommandBus()->handle(
-                new BulkUpdateDiscountsStatusCommand([$this->getSharedStorage()->get($discountReference)], true)
-            );
+            $command = new UpdateDiscountCommand($this->referenceToId($discountReference));
+            $command->setActive(true);
+            $this->getCommandBus()->handle($command);
         } catch (DiscountException $e) {
             $this->setLastException($e);
         }
@@ -822,9 +822,9 @@ class DiscountFeatureContext extends AbstractDomainFeatureContext
     public function disableDiscount(string $discountReference): void
     {
         try {
-            $this->getCommandBus()->handle(
-                new BulkUpdateDiscountsStatusCommand([$this->getSharedStorage()->get($discountReference)], false)
-            );
+            $command = new UpdateDiscountCommand($this->referenceToId($discountReference));
+            $command->setActive(false);
+            $this->getCommandBus()->handle($command);
         } catch (DiscountException $e) {
             $this->setLastException($e);
         }

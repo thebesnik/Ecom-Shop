@@ -54,9 +54,7 @@ final class BulkUpdateDiscountsStatusHandler extends AbstractBulkCommandHandler 
 
         $entity->active = $command->getNewStatus();
 
-        // Validate gift product eligibility when enabling a free gift discount.
-        // Validation happens after setting active so the validator sees the target state.
-        if ($command->getNewStatus() && $entity->gift_product) {
+        if ($command->getNewStatus()) {
             $this->discountValidator->validateDiscountPropertiesForType($entity, null);
         }
 
